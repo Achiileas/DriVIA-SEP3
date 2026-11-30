@@ -10,8 +10,10 @@ service ReservationService {
   rpc GetReservation (ReservationIdRequest) returns (Reservation);
   rpc GetAllReservations (GetAllReservationsRequest) returns (ReservationList);  // PB-21 employee
   rpc GetCustomerReservations (CustomerIdRequest) returns (ReservationList);     // PB-20 customer
+  rpc GetCustomerReservation (CustomerReservationIdRequest) returns (Reservation);
   rpc ModifyReservation (ModifyReservationRequest) returns (Reservation);
   rpc CancelReservation (ReservationIdRequest) returns (Reservation);
+  rpc CancelCustomerReservation (CustomerReservationIdRequest) returns (Reservation);
   rpc ApproveReservation (ReservationIdRequest) returns (Reservation);
   rpc PickupReservation (ReservationIdRequest) returns (Reservation);
   rpc ReturnReservation (ReservationIdRequest) returns (Reservation);
@@ -25,8 +27,10 @@ message Reservation {
 }
 
 message CreateReservationRequest { int32 customer_id = 1; int32 vehicle_id = 2; string pickup_date = 3; string return_date = 4; }
-message ModifyReservationRequest { int32 id = 1; int32 vehicle_id = 2; string pickup_date = 3; string return_date = 4; }
+message ModifyReservationRequest { int32 id = 1; int32 vehicle_id = 2; string pickup_date = 3; string return_date = 4; int32 customer_id = 5; }
 message ReservationIdRequest { int32 id = 1; }
+// The customer id comes from the login token in Tier 2, so customers only reach their own reservations
+message CustomerReservationIdRequest { int32 id = 1; int32 customer_id = 2; }
 message CustomerIdRequest { int32 customer_id = 1; }
 message GetAllReservationsRequest {}
 message ReservationList { repeated Reservation reservations = 1; }

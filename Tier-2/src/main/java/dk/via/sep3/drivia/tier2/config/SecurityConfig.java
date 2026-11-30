@@ -75,6 +75,9 @@ public class SecurityConfig {
             .requestMatchers("/api/auth/**").permitAll()
             .requestMatchers("/error").permitAll()
 
+            // Swagger UI and its API description
+            .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
+
             // Public vehicle and location information
             .requestMatchers(HttpMethod.GET, "/api/vehicles/**").permitAll()
             .requestMatchers(HttpMethod.GET, "/api/locations/**").permitAll()

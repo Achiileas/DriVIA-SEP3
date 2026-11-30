@@ -23,7 +23,6 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.web.method.annotation.AuthenticationPrincipalArgumentResolver;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -80,7 +79,7 @@ class CustomerReservationControllerTest {
         LocalDateTime.of(2026, 12, 1, 10, 0),
         LocalDateTime.of(2026, 12, 5, 10, 0),
         status,
-        new BigDecimal("2000.00")
+        2000
     );
   }
 

@@ -2,6 +2,7 @@ package dk.via.sep3.drivia.tier3.controller;
 
 import dk.via.sep3.drivia.grpc.CreateReservationRequest;
 import dk.via.sep3.drivia.grpc.CustomerIdRequest;
+import dk.via.sep3.drivia.grpc.CustomerReservationIdRequest;
 import dk.via.sep3.drivia.grpc.GetAllReservationsRequest;
 import dk.via.sep3.drivia.grpc.ModifyReservationRequest;
 import dk.via.sep3.drivia.grpc.Reservation;
@@ -76,6 +77,7 @@ public class ReservationGrpcController extends ReservationServiceGrpc.Reservatio
         try {
             ReservationDTO dto = reservationService.modifyReservation(
                     request.getId(),
+                    request.getCustomerId(),
                     request.getVehicleId(),
                     LocalDateTime.parse(request.getPickupDate()),
                     LocalDateTime.parse(request.getReturnDate()));
@@ -90,6 +92,26 @@ public class ReservationGrpcController extends ReservationServiceGrpc.Reservatio
     public void cancelReservation( ReservationIdRequest request, StreamObserver<Reservation> responseObserver) {
         try {
             responseObserver.onNext(toProto(reservationService.cancelReservation(request.getId())));
+            responseObserver.onCompleted();
+        } catch (Exception e) {
+            responseObserver.onError(toGrpcError(e));
+        }
+    }
+
+    @Override
+    public void getCustomerReservation( CustomerReservationIdRequest request, StreamObserver<Reservation> responseObserver) {
+        try {
+            responseObserver.onNext(toProto(reservationService.getCustomerReservation(request.getId(), request.getCustomerId())));
+            responseObserver.onCompleted();
+        } catch (Exception e) {
+            responseObserver.onError(toGrpcError(e));
+        }
+    }
+
+    @Override
+    public void cancelCustomerReservation( CustomerReservationIdRequest request, StreamObserver<Reservation> responseObserver) {
+        try {
+            responseObserver.onNext(toProto(reservationService.cancelCustomerReservation(request.getId(), request.getCustomerId())));
             responseObserver.onCompleted();
         } catch (Exception e) {
             responseObserver.onError(toGrpcError(e));

@@ -1,6 +1,5 @@
 package dk.via.sep3.drivia.tier2.dto.response;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public record ReservationResponse(
@@ -13,6 +12,6 @@ public record ReservationResponse(
     LocalDateTime pickupDate,
     LocalDateTime returnDate,
     String status,
-    BigDecimal totalPrice
+    int totalPrice
 ) {
 }

@@ -5,7 +5,6 @@ import dk.via.sep3.drivia.grpc.*;
 import dk.via.sep3.drivia.tier2.dto.response.ReservationResponse;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -168,7 +167,7 @@ public class ReservationServiceImpl implements ReservationService {
             LocalDateTime.parse(reservation.getPickupDate()),
             LocalDateTime.parse(reservation.getReturnDate()),
             reservation.getStatus(),
-            new BigDecimal(reservation.getTotalPrice())
+            reservation.getTotalPrice()
         );
     }
 }

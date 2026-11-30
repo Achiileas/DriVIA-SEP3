@@ -7,7 +7,6 @@ import dk.via.sep3.drivia.tier2.dto.request.VehicleUpdateRequest;
 
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -90,7 +89,7 @@ public class VehicleServiceImpl implements VehicleService {
             vehicle.getHorsepower(),
             vehicle.getCategory(),
             vehicle.getGearbox(),
-            new BigDecimal(vehicle.getPricePerDay()),
+            vehicle.getPricePerDay(),
             vehicle.getStatus(),
             vehicle.getLocationId(),
             vehicle.getLocationName()
@@ -108,7 +107,7 @@ public class VehicleServiceImpl implements VehicleService {
                 .setHorsepower(request.horsepower())
                 .setCategory(request.category())
                 .setGearbox(request.gearbox())
-                .setPricePerDay(request.pricePerDay().toPlainString())
+                .setPricePerDay(request.pricePerDay())
                 .setLocationId(request.locationId())
                 .build()
         );
@@ -128,7 +127,7 @@ public class VehicleServiceImpl implements VehicleService {
                 .setHorsepower(request.horsepower())
                 .setCategory(request.category())
                 .setGearbox(request.gearbox())
-                .setPricePerDay(request.pricePerDay().toPlainString())
+                .setPricePerDay(request.pricePerDay())
                 .setLocationId(request.locationId())
                 .build()
         );

@@ -1,6 +1,5 @@
 package dk.via.sep3.drivia.tier2.dto.request;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public record VehicleCreateRequest(
@@ -10,7 +9,7 @@ public record VehicleCreateRequest(
     int horsepower,
     String category,
     String gearbox,
-    BigDecimal pricePerDay,
+    int pricePerDay,
     int locationId
 ) {
 }
