@@ -5,6 +5,7 @@ import dk.via.sep3.drivia.tier2.dto.request.LocationRequest;
 import dk.via.sep3.drivia.tier2.dto.response.LocationResponse;
 import dk.via.sep3.drivia.tier2.service.LocationService;
 
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -33,8 +34,7 @@ public class LocationController {
 
     @PostMapping
     public ResponseEntity<LocationResponse> addLocation(
-        @RequestBody LocationRequest request) {
-
+        @Valid @RequestBody LocationRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
             .body(locationService.addLocation(request));
     }
@@ -42,8 +42,7 @@ public class LocationController {
     @PutMapping("/{id}")
     public ResponseEntity<LocationResponse> updateLocation(
         @PathVariable int id,
-        @RequestBody LocationRequest request) {
-
+        @Valid @RequestBody LocationRequest request) {
         return ResponseEntity.ok(locationService.updateLocation(id, request));
     }
 

@@ -170,4 +170,44 @@ class AuthControllerTest {
 
     verify(authService).login(request);
   }
+
+  @Test
+  void registerReturnsBadRequestWhenNameIsMissing() throws Exception {
+
+    String invalidRequest = """
+            {
+                "name": "",
+                "email": "test@example.com",
+                "password": "password123",
+                "phoneNumber": "123456789"
+            }
+            """;
+
+    mockMvc.perform(post("/api/auth/register")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(invalidRequest))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.message").value("Name is required"));
+
+    verifyNoInteractions(authService);
+  }
+
+  @Test
+  void loginReturnsBadRequestWhenEmailIsInvalid() throws Exception {
+
+    String invalidRequest = """
+            {
+                "email": "invalid-email",
+                "password": "password123"
+            }
+            """;
+
+    mockMvc.perform(post("/api/auth/login")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(invalidRequest))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.message").value("Email must be valid"));
+
+    verifyNoInteractions(authService);
+  }
 }

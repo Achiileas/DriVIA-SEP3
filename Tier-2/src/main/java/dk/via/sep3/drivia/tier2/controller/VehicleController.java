@@ -7,6 +7,7 @@ import dk.via.sep3.drivia.tier2.dto.request.VehicleUpdateRequest;
 import dk.via.sep3.drivia.tier2.dto.response.VehicleResponse;
 import dk.via.sep3.drivia.tier2.service.VehicleService;
 
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -59,7 +60,7 @@ public class VehicleController {
 
   @PostMapping
   public ResponseEntity<VehicleResponse> addVehicle(
-      @RequestBody VehicleCreateRequest request) {
+      @Valid @RequestBody VehicleCreateRequest request) {
 
     VehicleResponse vehicle = vehicleService.addVehicle(request);
 
@@ -69,7 +70,7 @@ public class VehicleController {
   @PutMapping("/{id}")
   public ResponseEntity<VehicleResponse> updateVehicle(
       @PathVariable int id,
-      @RequestBody VehicleUpdateRequest request) {
+      @Valid @RequestBody VehicleUpdateRequest request) {
 
     return ResponseEntity.ok(vehicleService.updateVehicle(id, request));
   }
@@ -77,7 +78,7 @@ public class VehicleController {
   @PutMapping("/{id}/status")
   public ResponseEntity<VehicleResponse> updateVehicleStatus(
       @PathVariable int id,
-      @RequestBody VehicleStatusRequest request) {
+      @Valid @RequestBody VehicleStatusRequest request) {
 
     return ResponseEntity.ok(
         vehicleService.updateVehicleStatus(id, request.status())

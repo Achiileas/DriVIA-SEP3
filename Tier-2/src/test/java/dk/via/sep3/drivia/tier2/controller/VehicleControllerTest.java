@@ -187,40 +187,28 @@ class VehicleControllerTest {
 
     // CREATE - POST
     @Test
-    void addVehicleReturnsCreatedWhenVehicleIsAdded() throws Exception {
-        VehicleCreateRequest request = new VehicleCreateRequest(
-            "AB12345",
-            "Toyota Corolla",
-            LocalDate.of(2022, 1, 1),
-            150,
-            "SUV",
-            "Automatic",
-            500,
-            1
-        );
-
-        when(vehicleService.addVehicle(request))
-            .thenReturn(createCar(1, "Toyota Corolla"));
+    void addVehicleReturnsBadRequestWhenRegistrationNoIsEmpty()
+        throws Exception {
 
         mockMvc.perform(post("/api/vehicles")
                 .contentType("application/json")
                 .content("""
-                    {
-                        "registrationNo": "AB12345",
-                        "model": "Toyota Corolla",
-                        "productionDate": "2022-01-01",
-                        "horsepower": 150,
-                        "category": "SUV",
-                        "gearbox": "Automatic",
-                        "pricePerDay": 500,
-                        "locationId": 1
-                    }
-                    """))
-            .andExpect(status().isCreated())
-            .andExpect(jsonPath("$.id").value(1))
-            .andExpect(jsonPath("$.model").value("Toyota Corolla"));
+                            {
+                                "registrationNo": "",
+                                "model": "Toyota Corolla",
+                                "productionDate": "2022-01-01",
+                                "horsepower": 150,
+                                "category": "SUV",
+                                "gearbox": "Automatic",
+                                "pricePerDay": 500,
+                                "locationId": 1
+                            }
+                            """))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.message")
+                .value("Registration number is required"));
 
-        verify(vehicleService).addVehicle(request);
+        verifyNoInteractions(vehicleService);
     }
 
     @Test
@@ -297,40 +285,28 @@ class VehicleControllerTest {
 
     // UPDATE - PUT
     @Test
-    void updateVehicleReturnsUpdatedVehicle() throws Exception {
-        VehicleUpdateRequest request = new VehicleUpdateRequest(
-            "AB12345",
-            "Toyota Corolla",
-            LocalDate.of(2022, 1, 1),
-            150,
-            "SUV",
-            "Automatic",
-            500,
-            1
-        );
-
-        when(vehicleService.updateVehicle(1, request))
-            .thenReturn(createCar(1, "Toyota Corolla"));
+    void updateVehicleReturnsBadRequestWhenHorsepowerIsZero()
+        throws Exception {
 
         mockMvc.perform(put("/api/vehicles/1")
                 .contentType("application/json")
                 .content("""
-                    {
-                        "registrationNo": "AB12345",
-                        "model": "Toyota Corolla",
-                        "productionDate": "2022-01-01",
-                        "horsepower": 150,
-                        "category": "SUV",
-                        "gearbox": "Automatic",
-                        "pricePerDay": 500,
-                        "locationId": 1
-                    }
-                    """))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.id").value(1))
-            .andExpect(jsonPath("$.model").value("Toyota Corolla"));
+                            {
+                                "registrationNo": "AB12345",
+                                "model": "Toyota Corolla",
+                                "productionDate": "2022-01-01",
+                                "horsepower": 0,
+                                "category": "SUV",
+                                "gearbox": "Automatic",
+                                "pricePerDay": 500,
+                                "locationId": 1
+                            }
+                            """))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.message")
+                .value("Horsepower must be greater than 0"));
 
-        verify(vehicleService).updateVehicle(1, request);
+        verifyNoInteractions(vehicleService);
     }
 
     @Test
@@ -414,22 +390,21 @@ class VehicleControllerTest {
 
     // UPDATE STATUS - PUT
     @Test
-    void updateVehicleStatusReturnsUpdatedVehicle() throws Exception {
-        when(vehicleService.updateVehicleStatus(1, "UNAVAILABLE"))
-            .thenReturn(createCar(1, "Toyota Corolla"));
+    void updateVehicleStatusReturnsBadRequestWhenStatusIsEmpty()
+        throws Exception {
 
         mockMvc.perform(put("/api/vehicles/1/status")
                 .contentType("application/json")
                 .content("""
-                    {
-                        "status": "UNAVAILABLE"
-                    }
-                    """))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.id").value(1))
-            .andExpect(jsonPath("$.model").value("Toyota Corolla"));
+                            {
+                                "status": ""
+                            }
+                            """))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.message")
+                .value("Vehicle status is required"));
 
-        verify(vehicleService).updateVehicleStatus(1, "UNAVAILABLE");
+        verifyNoInteractions(vehicleService);
     }
 
     @Test

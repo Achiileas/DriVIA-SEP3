@@ -5,6 +5,8 @@ import dk.via.sep3.drivia.tier2.dto.request.LoginRequest;
 import dk.via.sep3.drivia.tier2.dto.response.AuthResponse;
 import dk.via.sep3.drivia.tier2.service.AuthService;
 
+import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,19 +23,17 @@ public class AuthController {
 
   @PostMapping("/register")
   public ResponseEntity<AuthResponse> register(
-      @RequestBody RegisterRequest request) {
+      @Valid @RequestBody RegisterRequest request) {
 
     AuthResponse response = authService.register(request);
-
     return ResponseEntity.status(HttpStatus.CREATED).body(response);
   }
 
   @PostMapping("/login")
   public ResponseEntity<AuthResponse> login(
-      @RequestBody LoginRequest request) {
+      @Valid @RequestBody LoginRequest request) {
 
     AuthResponse response = authService.login(request);
-
     return ResponseEntity.ok(response);
   }
 }

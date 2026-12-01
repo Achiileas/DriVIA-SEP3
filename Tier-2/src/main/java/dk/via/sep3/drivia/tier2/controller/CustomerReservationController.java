@@ -6,6 +6,7 @@ import dk.via.sep3.drivia.tier2.dto.request.ReservationUpdateRequest;
 import dk.via.sep3.drivia.tier2.dto.response.ReservationResponse;
 import dk.via.sep3.drivia.tier2.service.ReservationService;
 
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -27,7 +28,7 @@ public class CustomerReservationController {
   @PostMapping
   public ResponseEntity<ReservationResponse> createReservation(
       @AuthenticationPrincipal Jwt jwt,
-      @RequestBody ReservationCreateRequest request) {
+      @Valid @RequestBody ReservationCreateRequest request) {
 
     int customerId = getCustomerId(jwt);
 
@@ -64,7 +65,7 @@ public class CustomerReservationController {
   public ReservationResponse modifyReservation(
       @PathVariable int id,
       @AuthenticationPrincipal Jwt jwt,
-      @RequestBody ReservationUpdateRequest request) {
+      @Valid @RequestBody ReservationUpdateRequest request) {
 
     int customerId = getCustomerId(jwt);
 

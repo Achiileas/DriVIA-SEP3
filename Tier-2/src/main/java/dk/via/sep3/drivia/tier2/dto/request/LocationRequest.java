@@ -1,5 +1,14 @@
 package dk.via.sep3.drivia.tier2.dto.request;
 
-// Body for adding and updating a location
-public record LocationRequest( String name, String address){
+import jakarta.validation.constraints.NotBlank;
+
+public record LocationRequest(
+
+    @NotBlank(message = "Location name is required")
+    String name,
+
+    @NotBlank(message = "Location address is required")
+    String address
+
+) {
 }

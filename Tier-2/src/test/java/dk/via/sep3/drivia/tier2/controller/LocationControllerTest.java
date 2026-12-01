@@ -2,6 +2,9 @@ package dk.via.sep3.drivia.tier2.controller;
 
 import dk.via.sep3.drivia.tier2.dto.response.LocationResponse;
 import dk.via.sep3.drivia.tier2.service.LocationService;
+import dk.via.sep3.drivia.tier2.dto.request.LocationRequest;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
@@ -15,12 +18,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.http.MediaType;
 
 import java.util.List;
 
 import static org.mockito.Mockito.*;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -158,5 +162,39 @@ class LocationControllerTest {
                 .andExpect(jsonPath("$[0].id").value(10))
                 .andExpect(jsonPath("$[0].name").value("Billund"))
                 .andExpect(jsonPath("$[0].address").value("Billund Airport"));
+    }
+
+    @Test
+    void addLocationReturnsBadRequestWhenNameIsEmpty() throws Exception {
+
+        LocationRequest request = new LocationRequest(
+            "",
+            "Horsens, Denmark"
+        );
+
+        mockMvc.perform(post("/api/locations")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(new ObjectMapper().writeValueAsString(request)))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.message").value("Location name is required"));
+
+        verifyNoInteractions(locationService);
+    }
+
+    @Test
+    void addLocationReturnsBadRequestWhenAddressIsEmpty() throws Exception {
+
+        LocationRequest request = new LocationRequest(
+            "Horsens",
+            ""
+        );
+
+        mockMvc.perform(post("/api/locations")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(new ObjectMapper().writeValueAsString(request)))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.message").value("Location address is required"));
+
+        verifyNoInteractions(locationService);
     }
 }

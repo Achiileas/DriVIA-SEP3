@@ -322,4 +322,44 @@ class CustomerReservationControllerTest {
     mockMvc.perform(get("/api/customer/reservations/1"))
         .andExpect(status().isInternalServerError());
   }
+
+  @Test
+  void createReservationReturnsBadRequestWhenVehicleIdIsZero()
+      throws Exception {
+
+    mockMvc.perform(post("/api/customer/reservations")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                    {
+                        "vehicleId": 0,
+                        "pickupDate": "2026-12-01T10:00",
+                        "returnDate": "2026-12-05T10:00"
+                    }
+                    """))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.message")
+            .value("Vehicle ID must be greater than 0"));
+
+    verifyNoInteractions(reservationService);
+  }
+
+  @Test
+  void modifyReservationReturnsBadRequestWhenPickupDateIsMissing()
+      throws Exception {
+
+    mockMvc.perform(put("/api/customer/reservations/1")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                    {
+                        "vehicleId": 3,
+                        "pickupDate": null,
+                        "returnDate": "2026-12-06T10:00"
+                    }
+                    """))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.message")
+            .value("Pickup date is required"));
+
+    verifyNoInteractions(reservationService);
+  }
 }

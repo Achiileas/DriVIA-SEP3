@@ -1,10 +1,14 @@
+
 package dk.via.sep3.drivia.tier2.controller;
 
 import dk.via.sep3.drivia.tier2.dto.response.ErrorResponse;
+
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -37,6 +41,20 @@ public class GlobalExceptionHandler {
 
     return ResponseEntity
         .status(httpStatus)
+        .body(new ErrorResponse(message));
+  }
+
+  @ExceptionHandler(MethodArgumentNotValidException.class)
+  public ResponseEntity<ErrorResponse> handleValidationException(
+      MethodArgumentNotValidException exception) {
+
+    String message = exception.getBindingResult()
+        .getFieldErrors()
+        .get(0)
+        .getDefaultMessage();
+
+    return ResponseEntity
+        .badRequest()
         .body(new ErrorResponse(message));
   }
 }
