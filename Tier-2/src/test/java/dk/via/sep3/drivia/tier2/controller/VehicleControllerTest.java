@@ -43,6 +43,7 @@ class VehicleControllerTest {
 
         mockMvc = MockMvcBuilders
             .standaloneSetup(controller)
+            .setControllerAdvice(new GlobalExceptionHandler())
             .build();
     }
 

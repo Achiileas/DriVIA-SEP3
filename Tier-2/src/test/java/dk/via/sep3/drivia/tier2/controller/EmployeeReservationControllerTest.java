@@ -35,11 +35,12 @@ class EmployeeReservationControllerTest {
     @BeforeEach
     void setUp() {
         EmployeeReservationController controller =
-                new EmployeeReservationController(reservationService);
+            new EmployeeReservationController(reservationService);
 
         mockMvc = MockMvcBuilders
-                .standaloneSetup(controller)
-                .build();
+            .standaloneSetup(controller)
+            .setControllerAdvice(new GlobalExceptionHandler())
+            .build();
     }
 
     // Helper method

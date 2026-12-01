@@ -59,6 +59,7 @@ class CustomerReservationControllerTest {
         .setCustomArgumentResolvers(
             new AuthenticationPrincipalArgumentResolver()
         )
+        .setControllerAdvice(new GlobalExceptionHandler())
         .build();
   }
 

@@ -36,8 +36,9 @@ class LocationControllerTest {
         LocationController controller = new LocationController(locationService);
 
         mockMvc = MockMvcBuilders
-                .standaloneSetup(controller)
-                .build();
+            .standaloneSetup(controller)
+            .setControllerAdvice(new GlobalExceptionHandler())
+            .build();
     }
 
     // Helper method
