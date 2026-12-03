@@ -26,7 +26,7 @@ public abstract class User{
     @Column( unique = true )
     private String email;
 
-    // Plain text for now
+    // BCrypt hash, never the real password
     private String password;
 
     // JPA needs an empty constructor

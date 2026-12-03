@@ -61,9 +61,9 @@ INSERT INTO vehicle( registration_no, model, production_date, horsepower, catego
                       ('CD56789', 'Renault Clio',  '2020-04-22',  90, 'Small',    'Manual',    300, 'AVAILABLE', 2);
 
 INSERT INTO users( name, email, password ) VALUES
-                       ('Emma Employee', 'emma@drivia.dk', '12345'),
-                       ('Bob Bobsen',   'anna@mail.dk',   'secret1'),
-                       ('Peter Jensen',  'peter@mail.dk',  'secret2');
+                      ('Emma Employee', 'emma@drivia.dk', '$2a$10$BvWq2Oa2aH8GIoJIPURoXeSrsM0lJFJOa08dRKvcBNVtyY5M8vM.q'),
+                      ('Bob Bobsen',   'anna@mail.dk',   '$2a$10$zdG6DLNs6HicrFicF1BOO.OE2r0ua7XkL//2y7bG1mNnHVZ7ufr9K'),
+                      ('Peter Jensen',  'peter@mail.dk',  '$2a$10$QkeyEm0a4GhTkLJunmDoxesJmKJk5H/cO.QaF/KYpELuZXnzKG7Me');
 
 INSERT INTO employee( id, employee_no ) VALUES
                        (1, 'E-001');
