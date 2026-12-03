@@ -13,6 +13,10 @@ import dk.via.sep3.drivia.grpc.VehicleServiceGrpc;
 import dk.via.sep3.drivia.tier3.dto.VehicleDTO;
 import dk.via.sep3.drivia.tier3.entity.VehicleStatus;
 import dk.via.sep3.drivia.tier3.service.VehicleService;
+import com.google.protobuf.ByteString;
+import dk.via.sep3.drivia.grpc.SaveVehicleImageResponse;
+import dk.via.sep3.drivia.grpc.VehicleImage;
+import dk.via.sep3.drivia.tier3.dto.VehicleImageDTO;
 import io.grpc.stub.StreamObserver;
 import org.springframework.grpc.server.service.GrpcService;
 import java.time.LocalDate;
@@ -124,6 +128,33 @@ public class VehicleGrpcController extends VehicleServiceGrpc.VehicleServiceImpl
         try {
             vehicleService.removeVehicle(request.getId());
             responseObserver.onNext(RemoveVehicleResponse.newBuilder().build());
+            responseObserver.onCompleted();
+        } catch (Exception e) {
+            responseObserver.onError(toGrpcError(e));
+        }
+    }
+
+    @Override
+    public void saveVehicleImage( VehicleImage request, StreamObserver<SaveVehicleImageResponse> responseObserver){
+        try {
+            vehicleService.saveImage(new VehicleImageDTO(request.getVehicleId(),
+                    request.getData().toByteArray(), request.getContentType()));
+            responseObserver.onNext(SaveVehicleImageResponse.newBuilder().build());
+            responseObserver.onCompleted();
+        } catch (Exception e) {
+            responseObserver.onError(toGrpcError(e));
+        }
+    }
+
+    @Override
+    public void getVehicleImage( VehicleIdRequest request, StreamObserver<VehicleImage> responseObserver){
+        try {
+            VehicleImageDTO dto = vehicleService.getImage(request.getId());
+            responseObserver.onNext(VehicleImage.newBuilder()
+                    .setVehicleId(dto.vehicleId())
+                    .setData(ByteString.copyFrom(dto.data()))
+                    .setContentType(dto.contentType())
+                    .build());
             responseObserver.onCompleted();
         } catch (Exception e) {
             responseObserver.onError(toGrpcError(e));

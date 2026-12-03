@@ -1,5 +1,6 @@
 package dk.via.sep3.drivia.tier2.service;
 
+import com.google.protobuf.ByteString;
 import dk.via.sep3.drivia.grpc.*;
 import dk.via.sep3.drivia.tier2.dto.response.VehicleResponse;
 import dk.via.sep3.drivia.tier2.dto.request.VehicleCreateRequest;
@@ -155,6 +156,26 @@ public class VehicleServiceImpl implements VehicleService {
             VehicleIdRequest.newBuilder()
                 .setId(id)
                 .build()
+        );
+    }
+
+    @Override
+    public void saveImage(int id, byte[] data, String contentType) {
+        vehicleStub.saveVehicleImage(
+                VehicleImage.newBuilder()
+                        .setVehicleId(id)
+                        .setData(ByteString.copyFrom(data))
+                        .setContentType(contentType == null ? "" : contentType)
+                        .build()
+        );
+    }
+
+    @Override
+    public VehicleImage getImage(int id) {
+        return vehicleStub.getVehicleImage(
+                VehicleIdRequest.newBuilder()
+                        .setId(id)
+                        .build()
         );
     }
 }

@@ -1,6 +1,7 @@
 -- DriVIA database (Tier 3). Run this in DataGrip on the drivia database.
 -- WARNING: it deletes the existing tables and their data first.
 
+DROP TABLE IF EXISTS vehicle_image;
 DROP TABLE IF EXISTS reservation;
 DROP TABLE IF EXISTS vehicle;
 DROP TABLE IF EXISTS location;
@@ -31,6 +32,11 @@ CREATE TABLE vehicle( id SERIAL PRIMARY KEY, registration_no VARCHAR(20) NOT NUL
                       gearbox VARCHAR(20) NOT NULL, price_per_day INTEGER NOT NULL CHECK (price_per_day > 0),
                       status VARCHAR(20) NOT NULL CHECK (status IN ('AVAILABLE', 'RENTED', 'UNAVAILABLE', 'REMOVED')),
                       location_id INTEGER NOT NULL REFERENCES location (id)
+);
+
+-- One photo per vehicle
+CREATE TABLE vehicle_image( vehicle_id INTEGER PRIMARY KEY REFERENCES vehicle (id),
+                            data BYTEA NOT NULL, content_type VARCHAR(50) NOT NULL
 );
 
 CREATE TABLE reservation( id SERIAL PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customer (id),

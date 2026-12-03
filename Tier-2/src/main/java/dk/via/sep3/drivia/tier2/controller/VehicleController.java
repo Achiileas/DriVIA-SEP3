@@ -6,7 +6,10 @@ import dk.via.sep3.drivia.tier2.dto.request.VehicleStatusRequest;
 import dk.via.sep3.drivia.tier2.dto.request.VehicleUpdateRequest;
 import dk.via.sep3.drivia.tier2.dto.response.VehicleResponse;
 import dk.via.sep3.drivia.tier2.service.VehicleService;
-
+import dk.via.sep3.drivia.grpc.VehicleImage;
+import org.springframework.http.MediaType;
+import org.springframework.web.multipart.MultipartFile;
+import java.io.IOException;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -91,5 +94,25 @@ public class VehicleController {
     vehicleService.removeVehicle(id);
 
     return ResponseEntity.noContent().build();
+  }
+
+  @PostMapping("/{id}/image")
+  public ResponseEntity<Void> saveImage(
+          @PathVariable int id,
+          @RequestParam MultipartFile file) throws IOException {
+
+    vehicleService.saveImage(id, file.getBytes(), file.getContentType());
+
+    return ResponseEntity.noContent().build();
+  }
+
+  @GetMapping("/{id}/image")
+  public ResponseEntity<byte[]> getImage(@PathVariable int id) {
+
+    VehicleImage image = vehicleService.getImage(id);
+
+    return ResponseEntity.ok()
+            .contentType(MediaType.parseMediaType(image.getContentType()))
+            .body(image.getData().toByteArray());
   }
 }
