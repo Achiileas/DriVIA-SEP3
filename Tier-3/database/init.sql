@@ -1,6 +1,7 @@
 -- DriVIA database (Tier 3). Run this in DataGrip on the drivia database.
 -- WARNING: it deletes the existing tables and their data first.
 
+DROP TABLE IF EXISTS vehicle_image;
 DROP TABLE IF EXISTS reservation;
 DROP TABLE IF EXISTS vehicle;
 DROP TABLE IF EXISTS location;
@@ -33,6 +34,11 @@ CREATE TABLE vehicle( id SERIAL PRIMARY KEY, registration_no VARCHAR(20) NOT NUL
                       location_id INTEGER NOT NULL REFERENCES location (id)
 );
 
+-- One photo per vehicle
+CREATE TABLE vehicle_image( vehicle_id INTEGER PRIMARY KEY REFERENCES vehicle (id),
+                            data BYTEA NOT NULL, content_type VARCHAR(50) NOT NULL
+);
+
 CREATE TABLE reservation( id SERIAL PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customer (id),
                           vehicle_id INTEGER NOT NULL REFERENCES vehicle (id), location_id INTEGER NOT NULL REFERENCES location (id),
                           pickup_date TIMESTAMP NOT NULL, return_date TIMESTAMP NOT NULL,
@@ -61,9 +67,9 @@ INSERT INTO vehicle( registration_no, model, production_date, horsepower, catego
                       ('CD56789', 'Renault Clio',  '2020-04-22',  90, 'Small',    'Manual',    300, 'AVAILABLE', 2);
 
 INSERT INTO users( name, email, password ) VALUES
-                       ('Emma Employee', 'emma@drivia.dk', '12345'),
-                       ('Bob Bobsen',   'anna@mail.dk',   'secret1'),
-                       ('Peter Jensen',  'peter@mail.dk',  'secret2');
+                      ('Emma Employee', 'emma@drivia.dk', '$2a$10$BvWq2Oa2aH8GIoJIPURoXeSrsM0lJFJOa08dRKvcBNVtyY5M8vM.q'),
+                      ('Bob Bobsen',   'anna@mail.dk',   '$2a$10$zdG6DLNs6HicrFicF1BOO.OE2r0ua7XkL//2y7bG1mNnHVZ7ufr9K'),
+                      ('Peter Jensen',  'peter@mail.dk',  '$2a$10$QkeyEm0a4GhTkLJunmDoxesJmKJk5H/cO.QaF/KYpELuZXnzKG7Me');
 
 INSERT INTO employee( id, employee_no ) VALUES
                        (1, 'E-001');

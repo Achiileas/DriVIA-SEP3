@@ -8,6 +8,9 @@ import dk.via.sep3.drivia.tier3.entity.VehicleStatus;
 import dk.via.sep3.drivia.tier3.repository.LocationRepository;
 import dk.via.sep3.drivia.tier3.repository.ReservationRepository;
 import dk.via.sep3.drivia.tier3.repository.VehicleRepository;
+import dk.via.sep3.drivia.tier3.dto.VehicleImageDTO;
+import dk.via.sep3.drivia.tier3.entity.VehicleImage;
+import dk.via.sep3.drivia.tier3.repository.VehicleImageRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
@@ -21,12 +24,14 @@ public class VehicleServiceImpl implements VehicleService {
     private final VehicleRepository vehicleRepository;
     private final LocationRepository locationRepository;
     private final ReservationRepository reservationRepository;
+    private final VehicleImageRepository vehicleImageRepository;
 
     public VehicleServiceImpl( VehicleRepository vehicleRepository, LocationRepository locationRepository,
-                              ReservationRepository reservationRepository ){
+                               ReservationRepository reservationRepository, VehicleImageRepository vehicleImageRepository ){
         this.vehicleRepository = vehicleRepository;
         this.locationRepository = locationRepository;
         this.reservationRepository = reservationRepository;
+        this.vehicleImageRepository = vehicleImageRepository;
     }
 
     @Override
@@ -92,6 +97,11 @@ public class VehicleServiceImpl implements VehicleService {
         if ( vehicleRepository.existsByRegistrationNoAndIdNot(dto.registrationNo(), dto.id()) ){
             throw new IllegalStateException("Registration number " + dto.registrationNo() + " already exists");
         }
+        // The car is returned to the location where it was picked up
+        if ( vehicle.getLocation().getId() != dto.locationId()
+                && reservationRepository.existsByVehicleIdAndStatusIn(dto.id(), ReservationStatus.BLOCKING) ){
+            throw new IllegalStateException("Vehicle has active or future reservations and cannot change location");
+        }
         vehicle.setRegistrationNo(dto.registrationNo());
         vehicle.setModel(dto.model());
         vehicle.setProductionDate(dto.productionDate());
@@ -124,6 +134,28 @@ public class VehicleServiceImpl implements VehicleService {
         }
         vehicle.setStatus(VehicleStatus.REMOVED);
         vehicleRepository.save(vehicle);
+    }
+
+    // A new photo replaces the old one, because the id is the same
+    @Override
+    @Transactional
+    public void saveImage( VehicleImageDTO image ){
+        findVehicle(image.vehicleId());
+        if ( image.data().length == 0 ){
+            throw new IllegalArgumentException("The photo is empty");
+        }
+        if ( !image.contentType().equals("image/jpeg") && !image.contentType().equals("image/png") ){
+            throw new IllegalArgumentException("Only JPEG and PNG photos are allowed");
+        }
+        vehicleImageRepository.save(new VehicleImage(image.vehicleId(), image.data(), image.contentType()));
+    }
+
+    @Override
+    @Transactional( readOnly = true )
+    public VehicleImageDTO getImage( int vehicleId ){
+        return vehicleImageRepository.findById(vehicleId)
+                .map(i -> new VehicleImageDTO(i.getVehicleId(), i.getData(), i.getContentType()))
+                .orElseThrow(() -> new NoSuchElementException("Vehicle " + vehicleId + " has no photo"));
     }
 
     private Vehicle findVehicle( int id ){

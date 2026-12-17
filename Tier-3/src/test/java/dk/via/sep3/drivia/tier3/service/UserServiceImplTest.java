@@ -16,10 +16,9 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
-
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import java.util.NoSuchElementException;
 import java.util.Optional;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -44,9 +43,9 @@ class UserServiceImplTest {
     void setUp() {
         userService = new UserServiceImpl(userRepository);
 
-        anna = new Customer("Anna", "anna@mail.dk", "secret1", "12345678");
+        anna = new Customer("Anna", "anna@mail.dk", new BCryptPasswordEncoder().encode("secret1"), "12345678");
         ReflectionTestUtils.setField(anna, "id", 1);
-        bob = new Employee("Bob", "bob@drivia.dk", "staff123", "E-01");
+        bob = new Employee("Bob", "bob@drivia.dk", new BCryptPasswordEncoder().encode("staff123"), "E-01");
         ReflectionTestUtils.setField(bob, "id", 2);
     }
 

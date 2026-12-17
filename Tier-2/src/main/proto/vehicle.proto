@@ -6,14 +6,16 @@ option java_multiple_files = true;
 option java_package = "dk.via.sep3.drivia.grpc";
 
 service VehicleService {
-  rpc GetAllVehicles (GetAllVehiclesRequest) returns (VehicleList);          // PB-12 browse
-  rpc GetVehicle (VehicleIdRequest) returns (Vehicle);                       // PB-13 details
-  rpc SearchVehicles (SearchVehiclesRequest) returns (VehicleList);          // PB-15 search/filter
-  rpc GetAvailableVehicles (AvailabilityRequest) returns (VehicleList);      // PB-14 availability
-  rpc AddVehicle (AddVehicleRequest) returns (Vehicle);                      // PB-08
-  rpc UpdateVehicle (Vehicle) returns (Vehicle);                             // PB-09
+  rpc GetAllVehicles (GetAllVehiclesRequest) returns (VehicleList);          // browse
+  rpc GetVehicle (VehicleIdRequest) returns (Vehicle);                       // details
+  rpc SearchVehicles (SearchVehiclesRequest) returns (VehicleList);          // search/filter
+  rpc GetAvailableVehicles (AvailabilityRequest) returns (VehicleList);      // availability
+  rpc AddVehicle (AddVehicleRequest) returns (Vehicle);
+  rpc UpdateVehicle (Vehicle) returns (Vehicle);
   rpc UpdateVehicleStatus (UpdateVehicleStatusRequest) returns (Vehicle);    // manage status
-  rpc RemoveVehicle (VehicleIdRequest) returns (RemoveVehicleResponse);      // PB-11
+  rpc RemoveVehicle (VehicleIdRequest) returns (RemoveVehicleResponse);
+  rpc SaveVehicleImage (VehicleImage) returns (SaveVehicleImageResponse);
+  rpc GetVehicleImage (VehicleIdRequest) returns (VehicleImage);
 }
 
 // Dates are strings in the format yyyy-MM-dd
@@ -48,3 +50,5 @@ message AddVehicleRequest {
 message UpdateVehicleStatusRequest { int32 id = 1; string status = 2; }
 message VehicleList { repeated Vehicle vehicles = 1; }
 message RemoveVehicleResponse {}
+message VehicleImage { int32 vehicle_id = 1; bytes data = 2; string content_type = 3; }
+message SaveVehicleImageResponse {}

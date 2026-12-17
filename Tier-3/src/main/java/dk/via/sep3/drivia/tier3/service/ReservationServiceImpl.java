@@ -72,9 +72,15 @@ public class ReservationServiceImpl implements ReservationService{
     }
 
     @Override
+    @Transactional( readOnly = true )
+    public ReservationDTO getCustomerReservation( int id, int customerId ){
+        return toDTO(findCustomerReservation(id, customerId));
+    }
+
+    @Override
     @Transactional
-    public ReservationDTO modifyReservation( int id, int vehicleId, LocalDateTime pickupDate, LocalDateTime returnDate ){
-        Reservation reservation = findReservation(id);
+    public ReservationDTO modifyReservation( int id, int customerId, int vehicleId, LocalDateTime pickupDate, LocalDateTime returnDate ){
+        Reservation reservation = findCustomerReservation(id, customerId);
         if ( reservation.getStatus() != ReservationStatus.PENDING
                 && reservation.getStatus() != ReservationStatus.APPROVED){
             throw new IllegalStateException("Only pending or approved reservations can be modified");
@@ -101,6 +107,13 @@ public class ReservationServiceImpl implements ReservationService{
         }
         reservation.setStatus(ReservationStatus.CANCELLED);
         return toDTO(reservationRepository.save(reservation));
+    }
+
+    @Override
+    @Transactional
+    public ReservationDTO cancelCustomerReservation( int id, int customerId ){
+        findCustomerReservation(id, customerId);
+        return cancelReservation(id);
     }
 
     @Override
@@ -181,6 +194,15 @@ public class ReservationServiceImpl implements ReservationService{
     private Reservation findReservation( int id ){
         return reservationRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Reservation " + id + " not found"));
+    }
+
+    // Another customer's reservation is treated as not found, so its existence is not revealed
+    private Reservation findCustomerReservation( int id, int customerId ){
+        Reservation reservation = findReservation(id);
+        if ( reservation.getCustomerId() != customerId ){
+            throw new NoSuchElementException("Reservation " + id + " not found");
+        }
+        return reservation;
     }
 
     private ReservationDTO toDTO( Reservation r ){

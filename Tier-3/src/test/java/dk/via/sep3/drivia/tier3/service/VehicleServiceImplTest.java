@@ -7,6 +7,7 @@ import dk.via.sep3.drivia.tier3.entity.Vehicle;
 import dk.via.sep3.drivia.tier3.entity.VehicleStatus;
 import dk.via.sep3.drivia.tier3.repository.LocationRepository;
 import dk.via.sep3.drivia.tier3.repository.ReservationRepository;
+import dk.via.sep3.drivia.tier3.repository.VehicleImageRepository;
 import dk.via.sep3.drivia.tier3.repository.VehicleRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,13 +45,16 @@ class VehicleServiceImplTest {
     @Mock
     private ReservationRepository reservationRepository;
 
+    @Mock
+    private VehicleImageRepository vehicleImageRepository;
+
     private VehicleServiceImpl vehicleService;
     private Location horsens;
     private Location aarhus;
 
     @BeforeEach
     void setUp() {
-        vehicleService = new VehicleServiceImpl(vehicleRepository, locationRepository, reservationRepository);
+        vehicleService = new VehicleServiceImpl(vehicleRepository, locationRepository, reservationRepository, vehicleImageRepository);
 
         horsens = new Location("Horsens", "Banegaardsgade 2");
         ReflectionTestUtils.setField(horsens, "id", 1);

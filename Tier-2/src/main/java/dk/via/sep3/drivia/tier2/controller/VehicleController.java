@@ -1,23 +1,26 @@
+
 package dk.via.sep3.drivia.tier2.controller;
 
+import dk.via.sep3.drivia.tier2.dto.request.VehicleCreateRequest;
+import dk.via.sep3.drivia.tier2.dto.request.VehicleStatusRequest;
+import dk.via.sep3.drivia.tier2.dto.request.VehicleUpdateRequest;
 import dk.via.sep3.drivia.tier2.dto.response.VehicleResponse;
 import dk.via.sep3.drivia.tier2.service.VehicleService;
-import io.grpc.Status;
-import io.grpc.StatusRuntimeException;
+import dk.via.sep3.drivia.grpc.VehicleImage;
+import org.springframework.http.MediaType;
+import org.springframework.web.multipart.MultipartFile;
+import java.io.IOException;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import dk.via.sep3.drivia.tier2.dto.request.VehicleCreateRequest;
-import dk.via.sep3.drivia.tier2.dto.request.VehicleUpdateRequest;
-import dk.via.sep3.drivia.tier2.dto.request.VehicleStatusRequest;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/vehicles")
-public class VehicleController
-{
+public class VehicleController {
 
   private final VehicleService vehicleService;
 
@@ -27,189 +30,89 @@ public class VehicleController
 
   @GetMapping
   public ResponseEntity<List<VehicleResponse>> getAllVehicles() {
-    try {
-      return ResponseEntity.ok(vehicleService.getAllVehicles());
-    } catch (StatusRuntimeException e) {
-      // UNAVAILABLE means Tier 3 is not running or cannot be reached
-      if (e.getStatus().getCode() == Status.Code.UNAVAILABLE) {
-        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
-      }
-      return ResponseEntity.internalServerError().build();
-    }
+    return ResponseEntity.ok(vehicleService.getAllVehicles());
   }
 
   @GetMapping("/{id}")
   public ResponseEntity<VehicleResponse> getVehicleById(@PathVariable int id) {
-    try {
-      return ResponseEntity.ok(vehicleService.getVehicleById(id));
-    } catch (StatusRuntimeException e) {
-      if (e.getStatus().getCode() == Status.Code.UNAVAILABLE) {
-        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
-      }
-
-      if (e.getStatus().getCode() == Status.Code.NOT_FOUND) {
-        return ResponseEntity.notFound().build();
-      }
-
-      return ResponseEntity.internalServerError().build();
-    }
+    return ResponseEntity.ok(vehicleService.getVehicleById(id));
   }
 
   @GetMapping("/search")
   public ResponseEntity<List<VehicleResponse>> searchVehicles(
-          @RequestParam(required = false) String model,
-          @RequestParam(required = false) String category,
-          @RequestParam(required = false) String gearbox,
-          @RequestParam(defaultValue = "0") int locationId) {
+      @RequestParam(required = false) String model,
+      @RequestParam(required = false) String category,
+      @RequestParam(required = false) String gearbox,
+      @RequestParam(defaultValue = "0") int locationId) {
 
-    try {
-      return ResponseEntity.ok(
-              vehicleService.searchVehicles(model, category, gearbox, locationId)
-      );
-    } catch (StatusRuntimeException e) {
-
-      if (e.getStatus().getCode() == Status.Code.UNAVAILABLE) {
-        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
-      }
-
-      if (e.getStatus().getCode() == Status.Code.INVALID_ARGUMENT) {
-        return ResponseEntity.badRequest().build();
-      }
-
-      return ResponseEntity.internalServerError().build();
-    }
+    return ResponseEntity.ok(
+        vehicleService.searchVehicles(model, category, gearbox, locationId)
+    );
   }
 
   @GetMapping("/available")
   public ResponseEntity<List<VehicleResponse>> getAvailableVehicles(
-          @RequestParam int locationId,
-          @RequestParam LocalDateTime pickupDate,
-          @RequestParam LocalDateTime returnDate) {
+      @RequestParam int locationId,
+      @RequestParam LocalDateTime pickupDate,
+      @RequestParam LocalDateTime returnDate) {
 
-    try {
-      return ResponseEntity.ok(
-              vehicleService.getAvailableVehicles(locationId, pickupDate, returnDate)
-      );
-    } catch (StatusRuntimeException e) {
-
-      if (e.getStatus().getCode() == Status.Code.UNAVAILABLE) {
-        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
-      }
-
-      if (e.getStatus().getCode() == Status.Code.INVALID_ARGUMENT) {
-        return ResponseEntity.badRequest().build();
-      }
-
-      return ResponseEntity.internalServerError().build();
-    }
+    return ResponseEntity.ok(
+        vehicleService.getAvailableVehicles(locationId, pickupDate, returnDate)
+    );
   }
 
   @PostMapping
   public ResponseEntity<VehicleResponse> addVehicle(
-      @RequestBody VehicleCreateRequest request) {
+      @Valid @RequestBody VehicleCreateRequest request) {
 
-    try {
-      VehicleResponse vehicle = vehicleService.addVehicle(request);
-      return ResponseEntity.status(HttpStatus.CREATED).body(vehicle);
+    VehicleResponse vehicle = vehicleService.addVehicle(request);
 
-    } catch (StatusRuntimeException e) {
-
-      if (e.getStatus().getCode() == Status.Code.UNAVAILABLE) {
-        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
-      }
-
-      if (e.getStatus().getCode() == Status.Code.ALREADY_EXISTS) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).build();
-      }
-
-      if (e.getStatus().getCode() == Status.Code.INVALID_ARGUMENT) {
-        return ResponseEntity.badRequest().build();
-      }
-
-      return ResponseEntity.internalServerError().build();
-    }
+    return ResponseEntity.status(HttpStatus.CREATED).body(vehicle);
   }
 
   @PutMapping("/{id}")
   public ResponseEntity<VehicleResponse> updateVehicle(
       @PathVariable int id,
-      @RequestBody VehicleUpdateRequest request) {
+      @Valid @RequestBody VehicleUpdateRequest request) {
 
-    try {
-      return ResponseEntity.ok(vehicleService.updateVehicle(id, request));
-
-    } catch (StatusRuntimeException e) {
-
-      if (e.getStatus().getCode() == Status.Code.UNAVAILABLE) {
-        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
-      }
-
-      if (e.getStatus().getCode() == Status.Code.NOT_FOUND) {
-        return ResponseEntity.notFound().build();
-      }
-
-      if (e.getStatus().getCode() == Status.Code.INVALID_ARGUMENT) {
-        return ResponseEntity.badRequest().build();
-      }
-
-      if (e.getStatus().getCode() == Status.Code.ALREADY_EXISTS) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).build();
-      }
-
-      return ResponseEntity.internalServerError().build();
-    }
+    return ResponseEntity.ok(vehicleService.updateVehicle(id, request));
   }
 
   @PutMapping("/{id}/status")
   public ResponseEntity<VehicleResponse> updateVehicleStatus(
       @PathVariable int id,
-      @RequestBody VehicleStatusRequest request) {
+      @Valid @RequestBody VehicleStatusRequest request) {
 
-    try {
-      return ResponseEntity.ok(
-          vehicleService.updateVehicleStatus(id, request.status())
-      );
-
-    } catch (StatusRuntimeException e) {
-
-      if (e.getStatus().getCode() == Status.Code.UNAVAILABLE) {
-        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
-      }
-
-      if (e.getStatus().getCode() == Status.Code.NOT_FOUND) {
-        return ResponseEntity.notFound().build();
-      }
-
-      if (e.getStatus().getCode() == Status.Code.INVALID_ARGUMENT) {
-        return ResponseEntity.badRequest().build();
-      }
-
-      return ResponseEntity.internalServerError().build();
-    }
+    return ResponseEntity.ok(
+        vehicleService.updateVehicleStatus(id, request.status())
+    );
   }
 
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> removeVehicle(@PathVariable int id) {
 
-    try {
-      vehicleService.removeVehicle(id);
-      return ResponseEntity.noContent().build();
+    vehicleService.removeVehicle(id);
 
-    } catch (StatusRuntimeException e) {
+    return ResponseEntity.noContent().build();
+  }
 
-      if (e.getStatus().getCode() == Status.Code.UNAVAILABLE) {
-        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
-      }
+  @PostMapping("/{id}/image")
+  public ResponseEntity<Void> saveImage(
+          @PathVariable int id,
+          @RequestParam MultipartFile file) throws IOException {
 
-      if (e.getStatus().getCode() == Status.Code.NOT_FOUND) {
-        return ResponseEntity.notFound().build();
-      }
+    vehicleService.saveImage(id, file.getBytes(), file.getContentType());
 
-      if (e.getStatus().getCode() == Status.Code.FAILED_PRECONDITION) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).build();
-      }
+    return ResponseEntity.noContent().build();
+  }
 
-      return ResponseEntity.internalServerError().build();
-    }
+  @GetMapping("/{id}/image")
+  public ResponseEntity<byte[]> getImage(@PathVariable int id) {
+
+    VehicleImage image = vehicleService.getImage(id);
+
+    return ResponseEntity.ok()
+            .contentType(MediaType.parseMediaType(image.getContentType()))
+            .body(image.getData().toByteArray());
   }
 }

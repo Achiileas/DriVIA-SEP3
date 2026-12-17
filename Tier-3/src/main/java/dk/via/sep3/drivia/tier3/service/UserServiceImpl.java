@@ -4,6 +4,7 @@ import dk.via.sep3.drivia.tier3.dto.UserDTO;
 import dk.via.sep3.drivia.tier3.entity.Customer;
 import dk.via.sep3.drivia.tier3.entity.User;
 import dk.via.sep3.drivia.tier3.repository.UserRepository;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.NoSuchElementException;
@@ -14,6 +15,8 @@ public class UserServiceImpl implements UserService{
     private static final int MIN_PASSWORD_LENGTH = 6;
 
     private final UserRepository userRepository;
+
+    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     public UserServiceImpl( UserRepository userRepository ){
         this.userRepository = userRepository;
@@ -28,7 +31,7 @@ public class UserServiceImpl implements UserService{
         if ( userRepository.existsByEmail(cleanEmail) ){
             throw new IllegalStateException("Email " + cleanEmail + " is already registered");
         }
-        Customer customer = new Customer(name.trim(), cleanEmail, password, phoneNumber);
+        Customer customer = new Customer(name.trim(), cleanEmail, passwordEncoder.encode(password), phoneNumber);
         return toDTO(userRepository.save(customer));
     }
 
@@ -40,7 +43,7 @@ public class UserServiceImpl implements UserService{
             throw new SecurityException("Wrong email or password");
         }
         return userRepository.findByEmail(email.trim().toLowerCase())
-                .filter(user -> user.getPassword().equals(password))
+                .filter(user -> passwordEncoder.matches(password, user.getPassword()))
                 .map(this::toDTO)
                 .orElseThrow(() -> new SecurityException("Wrong email or password"));
     }

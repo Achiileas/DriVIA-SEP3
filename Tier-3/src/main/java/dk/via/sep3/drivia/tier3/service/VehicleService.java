@@ -1,6 +1,7 @@
 package dk.via.sep3.drivia.tier3.service;
 
 import dk.via.sep3.drivia.tier3.dto.VehicleDTO;
+import dk.via.sep3.drivia.tier3.dto.VehicleImageDTO;
 import dk.via.sep3.drivia.tier3.entity.VehicleStatus;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -23,4 +24,8 @@ public interface VehicleService {
     VehicleDTO updateVehicleStatus( int id, VehicleStatus status );
 
     void removeVehicle( int id );
+
+    void saveImage( VehicleImageDTO image );
+
+    VehicleImageDTO getImage(int vehicleId );
 }

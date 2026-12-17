@@ -214,7 +214,7 @@ class ReservationServiceImplTest {
         LocalDateTime pickup = TODAY.plusDays(2);
         LocalDateTime returnDate = TODAY.plusDays(5);
 
-        ReservationDTO result = reservationService.modifyReservation(5, 1, pickup, returnDate);
+        ReservationDTO result = reservationService.modifyReservation(5, 7, 1, pickup, returnDate);
 
         verify(reservationRepository).existsOverlapping(eq(1), eq(5), eq(pickup), eq(returnDate),
                 eq(ReservationStatus.BLOCKING));
@@ -305,7 +305,7 @@ class ReservationServiceImplTest {
         reservationExists(reservationWithStatus(ReservationStatus.COMPLETED, TODAY.minusDays(5)));
 
         assertThrows(IllegalStateException.class,
-                () -> reservationService.modifyReservation(5, 1, TODAY.plusDays(1), TODAY.plusDays(2)));
+                () -> reservationService.modifyReservation(5, 7, 1, TODAY.plusDays(1), TODAY.plusDays(2)));
     }
 
     // ---------- S: Simple scenarios ----------

@@ -14,9 +14,13 @@ public interface ReservationService{
 
     List<ReservationDTO> getCustomerReservations( int customerId );
 
-    ReservationDTO modifyReservation( int id, int vehicleId, LocalDateTime pickupDate, LocalDateTime returnDate );
+    ReservationDTO getCustomerReservation( int id, int customerId );
+
+    ReservationDTO modifyReservation( int id, int customerId, int vehicleId, LocalDateTime pickupDate, LocalDateTime returnDate );
 
     ReservationDTO cancelReservation( int id );
+
+    ReservationDTO cancelCustomerReservation( int id, int customerId );
 
     ReservationDTO approveReservation( int id );
 
